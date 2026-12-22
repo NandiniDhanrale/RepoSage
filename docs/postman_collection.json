@@ -1,0 +1,111 @@
+{
+  "info": {
+    "name": "RepoSage API",
+    "description": "Versioned /api/v1 REST surface. Auth: HTTP-only session cookie obtained via GET /auth/github (browser flow).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8000/api/v1" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        { "name": "GitHub login", "request": { "method": "GET", "url": "{{baseUrl}}/auth/github" } },
+        { "name": "Current user", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" } },
+        { "name": "Logout", "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" } }
+      ]
+    },
+    {
+      "name": "Repositories",
+      "item": [
+        { "name": "List", "request": { "method": "GET", "url": "{{baseUrl}}/repositories" } },
+        {
+          "name": "Connect",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/repositories",
+            "body": { "mode": "raw", "raw": "{\"full_name\": \"owner/repo\"}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        { "name": "Trigger indexing", "request": { "method": "POST", "url": "{{baseUrl}}/repositories/1/index" } },
+        { "name": "Indexing status", "request": { "method": "GET", "url": "{{baseUrl}}/repositories/1/index/status" } },
+        { "name": "Overview", "request": { "method": "GET", "url": "{{baseUrl}}/repositories/1/overview" } },
+        { "name": "Disconnect", "request": { "method": "DELETE", "url": "{{baseUrl}}/repositories/1" } }
+      ]
+    },
+    {
+      "name": "Search",
+      "item": [
+        {
+          "name": "Semantic/hybrid search",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/repositories/1/search",
+            "body": { "mode": "raw", "raw": "{\"query\": \"password validation logic\", \"method\": \"hybrid\"}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Ask",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/repositories/1/ask",
+            "body": { "mode": "raw", "raw": "{\"question\": \"where is login validation implemented?\"}", "options": { "raw": { "language": "json" } } }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Issues",
+      "item": [
+        { "name": "List", "request": { "method": "GET", "url": "{{baseUrl}}/repositories/1/issues" } },
+        { "name": "Get", "request": { "method": "GET", "url": "{{baseUrl}}/issues/1" } },
+        { "name": "Classify", "request": { "method": "POST", "url": "{{baseUrl}}/issues/1/classify" } },
+        { "name": "Duplicates", "request": { "method": "GET", "url": "{{baseUrl}}/issues/1/duplicates" } },
+        { "name": "Analyze", "request": { "method": "POST", "url": "{{baseUrl}}/issues/1/analyze" } }
+      ]
+    },
+    {
+      "name": "Agent runs",
+      "item": [
+        { "name": "List", "request": { "method": "GET", "url": "{{baseUrl}}/agent-runs" } },
+        { "name": "Get", "request": { "method": "GET", "url": "{{baseUrl}}/agent-runs/1" } },
+        { "name": "Steps", "request": { "method": "GET", "url": "{{baseUrl}}/agent-runs/1/steps" } },
+        { "name": "Events (SSE)", "request": { "method": "GET", "url": "{{baseUrl}}/agent-runs/1/events" } },
+        { "name": "Cancel", "request": { "method": "POST", "url": "{{baseUrl}}/agent-runs/1/cancel" } },
+        { "name": "Retry", "request": { "method": "POST", "url": "{{baseUrl}}/agent-runs/1/retry" } }
+      ]
+    },
+    {
+      "name": "Human approval",
+      "item": [
+        { "name": "Review package", "request": { "method": "GET", "url": "{{baseUrl}}/agent-runs/1/review" } },
+        {
+          "name": "Approve (creates draft PR)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/agent-runs/1/approve",
+            "body": { "mode": "raw", "raw": "{\"comments\": \"looks correct\"}", "options": { "raw": { "language": "json" } } }
+          }
+        },
+        {
+          "name": "Reject",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/agent-runs/1/reject",
+            "body": { "mode": "raw", "raw": "{\"comments\": \"patch touches unrelated files\"}", "options": { "raw": { "language": "json" } } }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Operations",
+      "item": [
+        { "name": "Pull requests", "request": { "method": "GET", "url": "{{baseUrl}}/pull-requests" } },
+        { "name": "Health", "request": { "method": "GET", "url": "http://localhost:8000/health" } },
+        { "name": "Ready", "request": { "method": "GET", "url": "http://localhost:8000/ready" } },
+        { "name": "Metrics", "request": { "method": "GET", "url": "http://localhost:8000/metrics" } }
+      ]
+    }
+  ]
+}
