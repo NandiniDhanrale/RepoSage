@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.venv*/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# Env / secrets
+.env
+*.pem
+
+# Data / artifacts
+*.sqlite3
+htmlcov/
+.coverage
+.DS_Store
