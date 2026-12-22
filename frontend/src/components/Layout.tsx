@@ -30,7 +30,7 @@ export function Layout() {
         </div>
         {demoMode && (
           <div className="mb-6 rounded-md border border-amber-500/40 bg-amber-500/10 px-2 py-1.5 text-xs text-amber-300">
-            Demo mode — no GitHub credentials; synthetic data clearly labeled.
+            Public portfolio demo — explore sample data and code search. Repository changes, approvals and new runs are disabled.
           </div>
         )}
         <nav className="space-y-1">
