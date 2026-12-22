@@ -16,7 +16,7 @@ _Last updated: initial scaffold release._
 | Backend boot | uvicorn serves `/health` + OpenAPI | verified locally |
 | Frontend | typed `/api/v1` client, 10 pages, TanStack Query, Monaco review, Recharts analytics | `tsc` + `vite build` |
 
-**Test results: 46 passed, 0 failed** (`pytest backend/tests`) — offline, no DB/LLM/Docker needed. This is the actual executed result.
+**Test results: 46 passed, 0 failed** (`pytest backend/tests` on Python 3.12) — offline, no DB/LLM/Docker needed. Additionally verified: `ruff check` clean across backend/evaluations/scripts/sandbox, uvicorn serves `/health` + OpenAPI (32 endpoints), `tsc --noEmit && vite build` succeeds, `docker compose config` validates, and the evaluation harness produces real output (classification accuracy 0.875 on the seed dataset — see `evaluations/reports/`). All results on this page are actually executed, not asserted.
 
 ## Implemented but not yet exercised end-to-end
 
