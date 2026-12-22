@@ -30,6 +30,10 @@ def route_after_validation(state: AgentState) -> str:
     settings = get_settings()
     if state.get("sandbox_passed"):
         return "prepare_review"
+    if state.get("validation_unsupported"):
+        # No safe execution environment: never loop — escalate the
+        # unvalidated patch to human review with the evidence gap noted.
+        return "prepare_review"
     over_retries = state.get("retry_count", 0) >= settings.agent_max_retries
     over_budget = state.get("tokens_used", 0) >= settings.agent_token_budget
     if over_retries or over_budget:

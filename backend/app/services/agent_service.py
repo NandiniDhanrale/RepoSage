@@ -345,6 +345,25 @@ def approve_run(
         session.flush()
         return run
 
+    settings = get_settings()
+    if not settings.github_token:
+        # No GitHub credentials (local demo): record the approval and skip
+        # publication explicitly instead of failing against the API.
+        run.status = AgentRunStatus.completed.value
+        session.add(
+            AgentStep(
+                agent_run_id=run.id,
+                node_name="create_draft_pr",
+                status="skipped",
+                sanitized_output=(
+                    "Approval recorded; draft PR publication skipped "
+                    "(no GitHub token configured)"
+                ),
+            )
+        )
+        session.flush()
+        return run
+
     issue = session.get(Issue, run.issue_id)
     repository = session.get(Repository, run.repository_id)
     state = initial_state(

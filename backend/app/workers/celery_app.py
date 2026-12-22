@@ -10,7 +10,7 @@ celery_app = Celery(
     "reposage",
     broker=settings.redis_url,
     backend=settings.redis_url,
-    include=["workers.tasks"],
+    include=["backend.app.workers.tasks"],
 )
 
 celery_app.conf.update(

@@ -132,6 +132,7 @@ def run_sandbox_node(state: AgentState, deps: WorkflowDeps) -> dict:
         # than running arbitrary code on the host (brief, module K).
         return {
             "sandbox_passed": False,
+            "validation_unsupported": True,
             "sandbox_output": "sandbox disabled; validation unsupported in this environment",
             "trace": [
                 *state.get("trace", []),

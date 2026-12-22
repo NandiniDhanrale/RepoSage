@@ -40,3 +40,13 @@ def test_validation_bounded_by_token_budget():
         )
         == "prepare_review"
     )
+
+
+def test_unsupported_validation_escalates_without_looping():
+    # Regression: with no sandbox available the repair loop must not spin
+    # forever — escalate straight to human review (LangGraph recursion
+    # limit was hit in an end-to-end run before this guard existed).
+    assert (
+        route_after_validation({"sandbox_passed": False, "validation_unsupported": True})
+        == "prepare_review"
+    )

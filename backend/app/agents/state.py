@@ -61,6 +61,9 @@ class AgentState(TypedDict, total=False):
     sandbox_passed: bool
     sandbox_output: str
     validation_summary: str
+    # True when no sandbox is available: validation is unsupported, so the
+    # repair loop must terminate and the run escalates to human review.
+    validation_unsupported: bool
     retry_count: int
 
     # Review agent output

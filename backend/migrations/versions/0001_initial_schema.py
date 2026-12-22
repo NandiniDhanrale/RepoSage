@@ -29,17 +29,17 @@ def upgrade() -> None:
         sa.Column("id", sa.Integer, primary_key=True),
         sa.Column("github_user_id", sa.Integer, nullable=False, unique=True),
         sa.Column("username", sa.String(255), nullable=False, server_default=""),
-        sa.Column("avatar_url", sa.Text, nullable=False, server_default=""),
-        sa.Column("role", sa.String(32), nullable=False, server_default="member"),
+        sa.Column("avatar_url", sa.String(1024), nullable=False, server_default=""),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
+        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
     )
 
     op.create_table(
         "github_installations",
         sa.Column("id", sa.Integer, primary_key=True),
-        sa.Column("installation_id", sa.BigInteger, nullable=False, unique=True),
-        sa.Column("account_login", sa.String(255), nullable=False, server_default=""),
-        sa.Column("account_type", sa.String(32), nullable=False, server_default=""),
+        sa.Column("github_installation_id", sa.Integer, nullable=False, unique=True),
+        sa.Column("account_identifier", sa.String(255), nullable=False),
+        sa.Column("status", sa.String(32), nullable=False, server_default="active"),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
     )
 
@@ -57,7 +57,6 @@ def upgrade() -> None:
         sa.Column("last_indexed_sha", sa.String(64), nullable=True),
         sa.Column("indexing_status", sa.String(32), nullable=False, server_default="pending"),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
         sa.UniqueConstraint("owner", "name", name="uq_repository_full_name"),
     )
     op.create_index("ix_repositories_owner_name", "repositories", ["owner", "name"])
@@ -72,7 +71,6 @@ def upgrade() -> None:
             sa.ForeignKey("repositories.id"), primary_key=True,
         ),
         sa.Column("role", sa.String(32), nullable=False, server_default="member"),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
     )
 
     op.create_table(
@@ -86,7 +84,7 @@ def upgrade() -> None:
         sa.Column("language", sa.String(64), nullable=False, server_default="python"),
         sa.Column("content_hash", sa.String(64), nullable=False, server_default=""),
         sa.Column("commit_sha", sa.String(64), nullable=False, server_default=""),
-        sa.Column("indexed_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
         sa.UniqueConstraint(
             "repository_id", "commit_sha", "file_path",
             name="uq_repository_file_revision",
@@ -111,7 +109,6 @@ def upgrade() -> None:
         sa.Column("content", sa.Text, nullable=False),
         sa.Column("embedding_model", sa.String(128), nullable=False, server_default=""),
         sa.Column("embedding", Vector(EMBEDDING_DIM), nullable=True),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
     )
 
     op.create_table(
@@ -132,7 +129,6 @@ def upgrade() -> None:
         sa.Column("status", sa.String(32), nullable=False, server_default="open"),
         sa.Column("embedding", Vector(EMBEDDING_DIM), nullable=True),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
         sa.UniqueConstraint(
             "repository_id", "github_issue_number", name="uq_issue_repo_number"
         ),
@@ -172,7 +168,6 @@ def upgrade() -> None:
         sa.Column("started_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("completed_at", sa.DateTime(timezone=True), nullable=True),
         sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
-        sa.Column("updated_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
     )
     op.create_index("ix_agent_runs_status", "agent_runs", ["status"])
 
@@ -212,11 +207,11 @@ def upgrade() -> None:
             "agent_run_id", sa.Integer,
             sa.ForeignKey("agent_runs.id"), nullable=False,
         ),
-        sa.Column("reviewer_user_id", sa.Integer, sa.ForeignKey("users.id"), nullable=True),
+        sa.Column("user_id", sa.Integer, sa.ForeignKey("users.id"), nullable=True),
         sa.Column("decision", sa.String(32), nullable=False),
         sa.Column("comments", sa.Text, nullable=False, server_default=""),
         sa.Column("approved_artifact_hash", sa.String(64), nullable=False, server_default=""),
-        sa.Column("decided_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now()),
     )
 
     op.create_table(
