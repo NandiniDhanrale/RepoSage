@@ -1,0 +1,19 @@
+# Lightweight, single-container Render public demo. No GPU or paid worker.
+FROM node:20-alpine AS frontend
+WORKDIR /ui
+COPY frontend/package.json frontend/package-lock.json* ./
+RUN npm install
+COPY frontend/ ./
+RUN npm run build
+
+FROM python:3.12-slim
+WORKDIR /app
+COPY requirements.txt ./
+# Demo mode uses hashing embeddings: no Torch/transformer download needed.
+RUN sed '/^sentence-transformers==/d; /^pytest==/d; /^pytest-asyncio==/d' requirements.txt > /tmp/requirements-demo.txt \
+    && pip install --no-cache-dir -r /tmp/requirements-demo.txt
+COPY . .
+COPY --from=frontend /ui/dist /app/frontend/dist
+ENV PYTHONPATH=/app DEMO_MODE=true SANDBOX_ENABLED=false ENVIRONMENT=production LLM_PROVIDER=openrouter
+EXPOSE 10000
+CMD ["sh", "-c", "DATABASE_URL=${DATABASE_URL_UNPOOLED:-$DATABASE_URL} python -m alembic -c backend/migrations/alembic.ini upgrade head && exec uvicorn backend.app.public_demo:app --host 0.0.0.0 --port ${PORT:-10000} --limit-concurrency 24"]
